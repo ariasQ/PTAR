@@ -1,0 +1,17 @@
+{
+  "name": "PTAR Monitoreo · Electromatic",
+  "short_name": "PTAR Monitoreo",
+  "description": "Monitoreo IIoT de plantas de tratamiento de aguas residuales — Electromatic Soluciones",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1B211D",
+  "theme_color": "#1B211D",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
