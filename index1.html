@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PTAR Monitoreo · Electromatic</title>
+<meta name="theme-color" content="#1B211D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PTAR Monitoreo">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  html,body{margin:0;height:100%;background:#1B211D;overflow:hidden}
+  iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#F3F4F6}
+  #carga{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+         gap:18px;color:#9FDF9B;font:600 16px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#1B211D;transition:opacity .4s}
+  #carga img{width:110px;height:110px;border-radius:24px}
+  #carga.fuera{opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="carga"><img src="icon-192.png" alt=""><div>Cargando PTAR Monitoreo…</div></div>
+<!-- La app (Google Apps Script) se carga dentro, sin las cuentas de Google del navegador -->
+<iframe id="app" credentialless allow="clipboard-write"></iframe>
+<script>
+  var APP = 'https://script.google.com/macros/s/AKfycbzelg8Qigbo2We_atouoxlVKstiDiDgnvtjIKl1i4tjPSi3wfGmHUZ1nRN8kkJIgZ_f/exec';
+  // "Mantener sesión iniciada": la página recuerda planta y código en este celular
+  var ses = null;
+  try { ses = JSON.parse(localStorage.getItem('ptar_sesion') || 'null'); } catch (e) {}
+  var src = APP;
+  if (ses && ses.planta && ses.codigo) src += '?planta=' + encodeURIComponent(ses.planta) + '&codigo=' + encodeURIComponent(ses.codigo);
+  document.getElementById('app').src = src;
+  window.addEventListener('message', function (e) {
+    if (!/(\.googleusercontent\.com|script\.google\.com)$/.test(new URL(e.origin).hostname)) return;
+    var m = e.data || {};
+    try {
+      if (m.tipo === 'ptar_sesion' && m.planta && m.codigo) localStorage.setItem('ptar_sesion', JSON.stringify({planta: m.planta, codigo: m.codigo}));
+      if (m.tipo === 'ptar_salir') localStorage.removeItem('ptar_sesion');
+    } catch (err) {}
+  });
+  document.getElementById('app').addEventListener('load', function(){ document.getElementById('carga').classList.add('fuera'); });
+  setTimeout(function(){ document.getElementById('carga').classList.add('fuera'); }, 12000);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
+</script>
+</body>
+</html>
